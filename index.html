@@ -126,7 +126,7 @@ $('ansForm').onsubmit=e=>{e.preventDefault();const s=S[cur],v=norm($('ans').valu
  if(!s.a.some(a=>norm(a)===v)){$('ansMsg').textContent='おしい！もう一度考えてみよう。';return}
  $('ans').blur();$('ansMsg').textContent='';$('ansForm').hidden=true;$('help').hidden=true;$('ok').hidden=false;
  if(s.go)$('ok').innerHTML=`<p>正解！</p><p class="big">${s.go}</p><p>をさがして、次のQRカードを見つけよう。<br>今のカードは、最後まで持っておいてね。</p>`;
- else{$('ok').innerHTML='<p>全問正解！</p><p class="big">まどべをみよ</p><p>今いる場所からいちばん近い窓のカーテンを開けてみて。<br>メリークリスマス！</p>';
+ else{$('ok').innerHTML='<p>全問正解！</p><p>まどべをみよ</p><p class="big">ベッドから<br>いちばん近い窓</p><p>のカーテンを開けて、窓辺を見てみて。<br>メリークリスマス！</p>';
   for(let k=0;k<36;k++){const f=document.createElement('i'),z=5+Math.random()*9;f.className='f';f.style.cssText=`left:${Math.random()*100}%;width:${z}px;height:${z}px;animation-duration:${4+Math.random()*5}s;animation-delay:-${Math.random()*9}s`;document.body.append(f)}}
  $('ok').scrollIntoView({block:'center'})};
 $('hint').onclick=()=>{const s=S[cur];const l=document.createElement('li');l.textContent=s.hi[hn++];$('hints').append(l);
