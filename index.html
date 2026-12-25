@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>クリスマスの謎解き</title>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--red:#b3182c;--deep:#8c0f20;--paper:#fff;--ink:#35141a;--green:#14573a;--pink:#ffe1e1}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--red);color:var(--ink);font:500 17px/1.7 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Mochiy Pop One","Hiragino Maru Gothic ProN",sans-serif;font-weight:400;line-height:1.3;margin:0}
+button,input{font:inherit;min-height:48px;border-radius:12px}
+button{border:0;background:var(--green);color:#fff;font-weight:700;padding:8px 20px;cursor:pointer}
+input{width:100%;border:2px solid var(--ink);background:#fff;color:var(--ink);padding:8px 14px}
+:focus-visible{outline:3px solid #ffb3ba;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{height:210px;position:relative;overflow:hidden}
+header svg{position:absolute;inset:0;width:100%;height:100%}
+main{width:min(520px,100% - 32px);margin:-58px auto 40px;background:var(--paper);border-radius:22px;padding:26px 22px 28px;position:relative}
+h1{font-size:32px}h2{font-size:26px}
+.row{display:grid;gap:10px;margin-top:16px}
+.msg{margin:12px 0 0;font-weight:700;color:var(--red);min-height:1.7em}
+</style>
+<header><svg viewBox="0 0 400 210" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<g fill="#c92a3e"><circle cx="40" cy="40" r="7"/><circle cx="110" cy="90" r="7"/><circle cx="50" cy="150" r="7"/><circle cx="350" cy="50" r="7"/><circle cx="290" cy="100" r="7"/><circle cx="360" cy="150" r="7"/><circle cx="120" cy="20" r="7"/><circle cx="280" cy="22" r="7"/><circle cx="-60" cy="80" r="7"/><circle cx="460" cy="80" r="7"/></g>
+<rect x="182" width="36" height="210" fill="#fff"/>
+<path d="M200 84C160 20 84 24 92 66c6 34 66 34 108 18ZM200 84c40-64 116-60 108-18-6 34-66 34-108 18Z" fill="#fff"/>
+<path d="M190 80C164 50 118 42 116 62c0 16 42 22 74 18ZM210 80c26-30 72-38 74-18 0 16-42 22-74 18Z" fill="#8c0f20"/>
+<path d="M192 92 142 150l26-2 8 22 28-74ZM208 92l50 58-26-2-8 22-28-74Z" fill="#ffe1e1"/>
+<rect x="180" y="64" width="40" height="38" rx="12" fill="#fff" stroke="#f3b9be" stroke-width="3"/></svg></header>
+<main>
+<section id="start">
+<h1>クリスマスの謎解き</h1>
+<p>部屋のどこかに、QRカードがかくれている。謎を解いて次のカードを見つけ、最後の宝物までたどり着こう。</p>
+<form id="codeForm" class="row"><label for="code"><b>カードの合言葉</b></label>
+<input id="code" autocomplete="off" autocapitalize="characters" placeholder="例：ABC12"><button>この謎をひらく</button></form>
+<p class="msg" id="codeMsg" role="status"></p>
+</section>
+
+<style>
+.dots{display:flex;gap:7px;margin:0 0 14px}.dots i{flex:1;height:8px;border-radius:4px;background:var(--pink)}.dots i.on{background:var(--red)}
+#puz{margin:16px 0;background:var(--pink);border-radius:16px;padding:20px 14px;text-align:center;position:relative;overflow:hidden}
+#puz p{margin:0 0 10px}#puz p:last-child{margin:0}.big{font-size:30px}
+.t{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:5px}
+.t button{width:44px;min-height:46px;padding:0;background:#fff;color:var(--ink);font:400 24px "Mochiy Pop One",sans-serif}
+.t button.x{opacity:.12}
+.poem{display:inline-block;text-align:left;font-weight:700;font-size:18px;line-height:2.1}
+.flip{transform:scaleX(-1)}
+#puz canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.n{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.n span{background:#fff;border-radius:10px;padding:6px 10px}.n small{display:block;font:700 15px "Zen Maru Gothic",sans-serif;color:var(--red)}
+#hint{background:none;color:var(--ink);text-decoration:underline;padding:8px 0}
+#hints{margin:0;padding-left:1.3em}
+#ok{background:var(--green);color:#fff;border-radius:16px;padding:20px 16px;text-align:center;margin-top:16px}#ok p{margin:0 0 6px}#ok p:last-child{margin:8px 0 0}
+</style>
+<section id="stage" hidden>
+<div class="dots" id="dots" aria-hidden="true"></div>
+<h2 id="ttl"></h2>
+<div id="puz"></div>
+<form id="ansForm" class="row"><label for="ans"><b>答え</b>（ひらがなでOK）</label>
+<input id="ans" autocomplete="off"><button>答える</button></form>
+<p class="msg" id="ansMsg" role="status"></p>
+<div id="help"><button type="button" id="hint">ヒントを見る</button><ol id="hints"></ol></div>
+<div id="ok" hidden role="status"></div>
+</section>
+</main>
+<style>.f{position:fixed;top:-20px;border-radius:50%;background:#fff;pointer-events:none;animation:fall linear infinite}@keyframes fall{to{transform:translate(30px,110vh)}}</style>
+<script>
+{
+const $=i=>document.getElementById(i);
+// name = QRの #名前 / 手入力の合言葉（大文字小文字は区別しない）
+const S=[
+{name:'yuki24',t:'たぬきからの手紙',
+ h:`<svg viewBox="0 0 120 92" width="130" aria-label="たぬき"><path d="M22 30 26 6l22 12M98 30 94 6 72 18" fill="#6b4a34"/><ellipse cx="60" cy="50" rx="46" ry="38" fill="#a87a55"/><ellipse cx="40" cy="48" rx="16" ry="13" fill="#4a3022" transform="rotate(-20 40 48)"/><ellipse cx="80" cy="48" rx="16" ry="13" fill="#4a3022" transform="rotate(20 80 48)"/><circle cx="42" cy="46" r="5" fill="#fff"/><circle cx="78" cy="46" r="5" fill="#fff"/><circle cx="43" cy="47" r="2.6"/><circle cx="77" cy="47" r="2.6"/><ellipse cx="60" cy="66" rx="16" ry="12" fill="#f3dfc8"/><ellipse cx="60" cy="60" rx="6" ry="4.5"/><path d="M53 69q7 6 14 0" stroke="#000" stroke-width="2" fill="none"/></svg><p>文字はタップで消せるよ</p><div class="t">${[...'たつくたえのたうえた'].map(c=>`<button type="button">${c}</button>`).join('')}</div>`,
+ a:['つくえのうえ','つくえ','机の上','机'],hi:['手紙の送り主はだれ？','「た」ぬき ＝「た」を抜く'],go:'つくえの上'},
+{name:'hoshi38',t:'ひとつ前にもどれ',
+ h:'<p>例：い → あ</p><p class="big">うせはえり</p>',
+ a:['いすのうら','いす','椅子の裏','椅子','イスの裏'],hi:['五十音で、ひとつ前の文字にしてみよう','う→い、せ→す、は→の …'],go:'いすの裏'},
+{name:'suzu51',t:'サンタのひとりごと',
+ h:'<p class="poem">ほっと一息 クリスマス<br>んーっと背伸びも してみよう<br>だいじなヒントは すぐそばに<br>なぞの答えは 頭の文字</p>',
+ a:['ほんだな','本棚'],hi:['最後の行がいちばん大事','それぞれの行の1文字目を、上から読もう'],go:'本だな'},
+{name:'momi67',t:'わたしはだれ？',
+ h:'<p class="poem">きみが笑うと、わたしも笑う。<br>きみが右手を上げると、<br>わたしは左手を上げる。<br>でも、ぜったいにしゃべらない。</p>',
+ a:['かがみ','鏡','ミラー'],hi:['毎日、顔を合わせているはず','髪を整えるときに見るもの'],go:'かがみ'},
+{name:'tsuki72',t:'さかさまの世界',
+ h:'<p>今いる場所に、この画面を見せてみよう</p><p class="big flip">クローゼットの<br>なかをさがせ</p>',
+ a:['クローゼット','クローゼットのなか','クローゼットの中','クローゼットのなかをさがせ'],hi:['スマホの画面を、かがみに向けてみよう','服がしまってある場所だよ'],go:'クローゼットの中'},
+{name:'tori86',t:'雪にうもれた文字',
+ h:'<p>「まっくら」から</p><p class="big">小さい「っ」が逃げた！</p><p>残ったものの下をさがせ</p><canvas aria-label="雪。指でこすると文字が出る"></canvas>',
+ a:['まくら','枕','まくらのした','まくらの下','枕の下'],hi:['画面の雪を、指でこすってみよう','「まっくら」−「っ」＝？'],go:'まくらの下'},
+{name:'hikari95',t:'さいごの謎',
+ h:'<p>集めたカードの文字を、この順にならべよう</p><p class="big">3 → 5 → 1<br>→ 6 → 2 → 4</p><p>数字は、カードの番号だよ</p>',
+ a:['まどべをみよ','まどべ','窓辺を見よ','窓辺','まど','窓'],hi:['カード3の文字、カード5の文字…と読んでいこう',`カードの文字は、1「べ」 2「み」 3「ま」 4「よ」 5「ど」 6「を」`],go:''}];
+const norm=s=>s.normalize('NFKC').replace(/[\s「」。、.!！]/g,'').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).toLowerCase();
+let cur=-1,hn=0;
+const show=(i,draft='')=>{
+ cur=i;hn=0;$('start').hidden=i>=0;$('stage').hidden=i<0;
+ document.querySelectorAll('.f').forEach(e=>e.remove());
+ if(i<0)return;
+ const s=S[i];
+ $('dots').innerHTML=S.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('');
+ $('ttl').innerHTML=`第${i+1}の謎<br>${s.t}`;$('puz').innerHTML=s.h;
+ $('ans').value=draft;$('ansMsg').textContent='';$('hints').innerHTML='';
+ $('hint').hidden=false;$('hint').textContent='ヒントを見る';$('help').hidden=false;$('ansForm').hidden=false;$('ok').hidden=true;
+ $('puz').querySelectorAll('.t button').forEach(b=>b.onclick=()=>b.classList.toggle('x'));
+ const c=$('puz').querySelector('canvas');if(c)snow(c);
+ scrollTo(0,0);
+};
+const snow=c=>{
+ const w=c.width=c.clientWidth,h=c.height=c.clientHeight,g=c.getContext('2d');
+ g.fillStyle='#dfeaf2';g.fillRect(0,0,w,h);g.fillStyle='#fff';
+ for(let k=0;k<140;k++){g.beginPath();g.arc(Math.random()*w,Math.random()*h,2+Math.random()*7,0,7);g.fill()}
+ g.globalCompositeOperation='destination-out';g.lineWidth=46;g.lineCap='round';let p=null;
+ const at=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+ const draw=e=>{const q=at(e);g.beginPath();g.moveTo(...(p||q));g.lineTo(q[0]+.1,q[1]);g.stroke();p=q};
+ c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);p=null;draw(e)};
+ c.onpointermove=e=>{if(p)draw(e)};c.onpointerup=c.onpointercancel=()=>{p=null};
+};
+const find=s=>S.findIndex(x=>x.name===norm(s));
+const route=()=>show(find(decodeURIComponent(location.hash.slice(1))));
+$('codeForm').onsubmit=e=>{e.preventDefault();const i=find($('code').value);
+ if(i<0){$('codeMsg').textContent='その合言葉は見つからないよ。カードをもう一度見てみよう。';return}
+ $('codeMsg').textContent='';$('code').value='';show(i)};
+$('ansForm').onsubmit=e=>{e.preventDefault();const s=S[cur],v=norm($('ans').value);if(!v)return;
+ if(!s.a.some(a=>norm(a)===v)){$('ansMsg').textContent='おしい！もう一度考えてみよう。';return}
+ $('ans').blur();$('ansMsg').textContent='';$('ansForm').hidden=true;$('help').hidden=true;$('ok').hidden=false;
+ if(s.go)$('ok').innerHTML=`<p>正解！</p><p class="big">${s.go}</p><p>をさがして、次のQRカードを見つけよう。<br>今のカードは、最後まで持っておいてね。</p>`;
+ else{$('ok').innerHTML='<p>全問正解！</p><p class="big">まどべをみよ</p><p>今いる場所からいちばん近い窓のカーテンを開けてみて。<br>メリークリスマス！</p>';
+  for(let k=0;k<36;k++){const f=document.createElement('i'),z=5+Math.random()*9;f.className='f';f.style.cssText=`left:${Math.random()*100}%;width:${z}px;height:${z}px;animation-duration:${4+Math.random()*5}s;animation-delay:-${Math.random()*9}s`;document.body.append(f)}}
+ $('ok').scrollIntoView({block:'center'})};
+$('hint').onclick=()=>{const s=S[cur];const l=document.createElement('li');l.textContent=s.hi[hn++];$('hints').append(l);
+ if(hn>=s.hi.length)$('hint').hidden=true;else $('hint').textContent='もうひとつヒントを見る'};
+addEventListener('hashchange',route);
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({cur,a:$('ans').value,c:$('code').value}));
+const boot=d=>{if(d&&d.cur>=0)show(d.cur,d.a||'');else{route();if(d?.c)$('code').value=d.c}};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>
